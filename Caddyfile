@@ -11,6 +11,10 @@
 # Reached only through the Cloudflare tunnel (cloudflared → caddy:80). Cloudflare
 # Access authenticates and injects Cf-Access-Authenticated-User-Email upstream.
 http://kavinb.com, http://www.kavinb.com {
+	# Some paths have an Access bypass (Health's icons, Apple's file), and Cloudflare matches the address as
+	# written. An encoded ../ after one would pass Access and then reach another app here: refuse them all.
+	@dotdot vars_regexp {http.request.uri} (?i)^[^?]*(\.|%2e)(\.|%2e)(/|\\|%2f|%5c)
+	abort @dotdot
 	encode zstd gzip
 	redir /money /money/ 308
 	redir /health /health/ 308
