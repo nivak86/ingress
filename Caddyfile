@@ -26,6 +26,12 @@ http://kavinb.com, http://www.kavinb.com {
 			respond "Not found" 404
 		}
 	}
+	# Apple reads this one file to let the Money iPhone app open kavinb.com links and use its passkey
+	# (kavinb-money docs/ios-deployment.md). It has only the app's ID. Public: an Access bypass on this path.
+	handle /.well-known/apple-app-site-association {
+		request_header -Cf-Access-Authenticated-User-Email
+		reverse_proxy money_api:8000
+	}
 	handle_path /money/* {
 		reverse_proxy money_api:8000
 	}
